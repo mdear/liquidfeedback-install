@@ -1,0 +1,11 @@
+secrets/*
+!secrets/*.example
+nginx/certs/
+nginx/certbot-webroot/*
+!nginx/certbot-webroot/.gitkeep
+nginx/renew-certs.sh
+*.sql
+
+# Instance-specific configuration (use .example templates to create your own)
+.env
+app/config/myconfig.lua

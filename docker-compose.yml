@@ -1,0 +1,82 @@
+version: "3.8"
+
+services:
+  db:
+    build:
+      context: ./db
+      dockerfile: Dockerfile
+    container_name: lf_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: www-data
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+      POSTGRES_DB: liquid_feedback
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    secrets:
+      - db_password
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U www-data -d liquid_feedback"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - lf_internal
+
+  app:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    container_name: lf_app
+    restart: unless-stopped
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: liquid_feedback
+      DB_USER: www-data
+      SMTP_HOST: ${SMTP_HOST:-mail.example.com}
+      SMTP_PORT: "${SMTP_PORT:-465}"
+      SMTP_FROM: ${SMTP_FROM:-noreply@example.com}
+      SMTP_USER: ${SMTP_USER:-noreply@example.com}
+      SMTP_TLS: "${SMTP_TLS:-on}"
+      SMTP_TLS_STARTTLS: "${SMTP_TLS_STARTTLS:-off}"
+    secrets:
+      - db_password
+      - email_password
+    networks:
+      - lf_internal
+    expose:
+      - "8080"
+
+  nginx:
+    image: nginx:stable-bookworm
+    container_name: lf_nginx
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "443:443"
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+      - ./nginx/certbot-webroot:/var/www/certbot:ro
+    networks:
+      - lf_internal
+
+volumes:
+  pg_data:
+
+networks:
+  lf_internal:
+    driver: bridge
+
+secrets:
+  db_password:
+    file: ./secrets/db_password.txt
+  email_password:
+    file: ./secrets/email_password.txt

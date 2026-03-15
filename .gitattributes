@@ -1,0 +1,37 @@
+# ==========================================================================
+# Line ending enforcement — critical for cross-platform compatibility
+# ==========================================================================
+#
+# This project is developed on Windows but deployed inside Linux containers.
+# Without these rules, git's CRLF conversion will inject \r characters into
+# shell scripts, config files, and Dockerfiles, causing:
+#   - "/bin/bash^M: bad interpreter" errors in container entrypoints
+#   - nginx config parse failures (bind-mounted nginx.conf)
+#   - Lua syntax errors in myconfig.lua
+#
+# Rule: everything that runs inside a Linux container MUST use LF endings.
+# ==========================================================================
+
+# Default: auto-detect text files and normalize to LF in the repo
+* text=auto eol=lf
+
+# Explicitly force LF on files that enter Linux containers
+*.sh        text eol=lf
+*.lua       text eol=lf
+*.yml       text eol=lf
+*.yaml      text eol=lf
+*.conf      text eol=lf
+*.sql       text eol=lf
+*.md        text eol=lf
+*.txt       text eol=lf
+*.example   text eol=lf
+.env*       text eol=lf
+.gitignore  text eol=lf
+Dockerfile  text eol=lf
+Dockerfile* text eol=lf
+
+# Binary files — never touch
+*.gz  binary
+*.zip binary
+*.png binary
+*.jpg binary

@@ -1,0 +1,102 @@
+-- ==========================================================================
+-- LiquidFeedback Frontend Configuration (v4.0.0)
+-- ==========================================================================
+--
+-- Copy this file to myconfig.lua and fill in your values:
+--   cp app/config/myconfig.lua.example app/config/myconfig.lua
+--   vi app/config/myconfig.lua
+--
+-- This file is gitignored — your instance-specific settings stay local.
+-- ==========================================================================
+
+-- ── Instance Identity ────────────────────────────────────────────────────
+
+-- Display name shown in the UI header
+config.instance_name = "My LF Instance"
+
+-- Service provider info (shown in footer, HTML allowed)
+config.app_service_provider = "Your Organization<br/>City, Province<br/>Country"
+
+-- Terms of use (HTML)
+config.use_terms = "<h1>Terms of Use</h1><p>Insert your terms here.</p>"
+
+-- ── URL & Network ────────────────────────────────────────────────────────
+
+-- Absolute base URL — MUST match how users access the site
+-- Use your domain if you have one, otherwise the server's IP address.
+-- Must end with a trailing slash.
+config.absolute_base_url = "https://lf.yourdomain.com/"
+-- or: config.absolute_base_url = "https://YOUR.SERVER.IP/"
+
+-- Don't bind to localhost only — we're behind nginx
+config.localhost = false
+
+-- Internal listen port (nginx proxies 443 → 8080, don't change this)
+config.port = 8080
+
+-- ── Database ─────────────────────────────────────────────────────────────
+-- Connects to the 'db' container via environment variables set in
+-- docker-compose.yml. No changes needed here unless you're customizing.
+
+config.database = {
+  engine   = 'postgresql',
+  dbname   = 'liquid_feedback',
+  host     = os.getenv("DB_HOST") or "db",
+  port     = os.getenv("DB_PORT") or "5432",
+  user     = os.getenv("DB_USER") or "www-data",
+  password = os.getenv("PGPASSWORD") or ""
+}
+
+-- ── Access Control ───────────────────────────────────────────────────────
+
+-- Who can browse without logging in?
+-- "none"      = login required to see anything
+-- "anonymous" = read-only access without login
+-- "full"      = full read access without login
+config.public_access = "none"
+
+-- ── Formatting ───────────────────────────────────────────────────────────
+config.formatting_engine = nil
+config.formatting_engine_executeurl = nil
+
+-- ── Performance (fork settings) ──────────────────────────────────────────
+-- Tuned for a 1 GB RAM VPS. For 2+ GB, increase pre/min to 4, max to 32.
+
+config.fork = {
+  pre = 2,
+  min = 2,
+  max = 16,
+  delay = 0.125,
+  error_delay = 2,
+  exit_delay = 2,
+  idle_timeout = 900,
+  memory_limit = 0,
+  min_requests = 50,
+  max_requests = 200
+}
+
+-- ── HTTP Options ─────────────────────────────────────────────────────────
+
+config.http_options = {
+  request_header_size_limit = 1024*1024,
+  request_body_size_limit   = 64*1024*1024,
+  idle_timeout              = 65,
+  stall_timeout             = 60,
+  request_header_timeout    = 120,
+  response_timeout          = 3600,
+}
+
+-- ── Email ────────────────────────────────────────────────────────────────
+-- See docs/email-setup.md for full configuration guide.
+-- The SMTP relay is configured via environment variables in .env
+-- and the password in secrets/email_password.txt. The settings below control email headers.
+
+config.mail_envelope_from = "noreply@yourdomain.com"
+config.mail_from = { name = "My LF Instance", address = "noreply@yourdomain.com" }
+config.mail_reply_to = "noreply@yourdomain.com"
+
+-- REQUIRED — prefix for all email subjects.
+-- If this is nil, password reset emails will SILENTLY FAIL.
+config.mail_subject_prefix = "[My LF Instance] "
+
+-- mail_command not needed — msmtp-mta provides /usr/sbin/sendmail symlink
